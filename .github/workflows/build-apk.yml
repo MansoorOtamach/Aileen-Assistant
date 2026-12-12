@@ -31,10 +31,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
+            - name: Fix Java version
+        run: |
+          sed -i 's/VERSION_1_8/VERSION_17/g' project/app/build.gradle.kts
+
       - name: Build APK
         working-directory: project
         run: gradle assembleDebug
-
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:

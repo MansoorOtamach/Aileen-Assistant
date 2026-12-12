@@ -31,13 +31,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-            - name: Fix Java version
+      - name: Configure Java compatibility
         run: |
-          sed -i 's/VERSION_1_8/VERSION_17/g' project/app/build.gradle.kts
+          perl -0pi -e 's/android \{/android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = "17"\n    }\n/' project/app/build.gradle.kts
 
       - name: Build APK
         working-directory: project
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:

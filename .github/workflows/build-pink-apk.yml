@@ -1,0 +1,60 @@
+name: Build Aileen Pink APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare project
+        working-directory: extracted-source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("app/src/main/java/com/aileen/assistant/MainActivity.kt")
+          s = p.read_text(encoding="utf-8")
+
+          replacements = {
+              "0xFFF5F2FA": "0xFFFFF1F6",
+              "0xFF33204F": "0xFFB83270",
+          }
+
+          for old, new in replacements.items():
+              s = s.replace(old, new)
+
+          p.write_text(s, encoding="utf-8")
+          print("Pink theme color updates applied.")
+          PY
+
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' app/build.gradle.kts
+          sed -i 's/JVM_1_8/JVM_17/g' app/build.gradle.kts
+
+      - name: Build APK
+        working-directory: extracted-source
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aileen-Pink-APK
+          path: extracted-source/app/build/outputs/apk/debug/app-debug.apk
